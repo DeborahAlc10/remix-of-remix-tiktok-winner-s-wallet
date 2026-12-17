@@ -9,7 +9,6 @@ import {
   Lock,
   ChevronUp,
   ChevronDown,
-  Download,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -27,12 +26,6 @@ interface AdminUser {
   lastSeenTs: number | null;
   createdAt: string;
   daysSinceLogin: number;
-  utmSource: string | null;
-  utmMedium: string | null;
-  utmCampaign: string | null;
-  utmContent: string | null;
-  utmTerm: string | null;
-  referrer: string | null;
 }
 
 type SortField = "createdAt" | "daysSinceLogin" | "email" | "docsSubmitted" | "bankSubmitted";
@@ -92,19 +85,6 @@ const AdminPanel = () => {
   };
 
   const handleRefresh = () => fetchUsers(password);
-
-  const handleExportEmails = () => {
-    const emails = sorted.map((u) => u.email).join("\n");
-    const blob = new Blob([emails], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "emails-export.txt";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -191,16 +171,10 @@ const AdminPanel = () => {
             <Shield className="w-5 h-5" />
             <span className="font-bold tracking-tight">Admin Panel</span>
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleExportEmails} disabled={users.length === 0}>
-              <Download className="w-4 h-4 mr-1.5" />
-              Export Emails
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleRefresh} disabled={loading}>
-              <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
-              Refresh
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" onClick={handleRefresh} disabled={loading}>
+            <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
         </div>
       </header>
 
@@ -243,8 +217,6 @@ const AdminPanel = () => {
                     <th className="text-center px-3 py-3 font-semibold cursor-pointer select-none hover:text-foreground transition-colors whitespace-nowrap" onClick={() => handleSort("daysSinceLogin")}>
                       Day <SortIcon field="daysSinceLogin" />
                     </th>
-                    <th className="text-left px-4 py-3 font-semibold whitespace-nowrap">Source</th>
-                    <th className="text-left px-4 py-3 font-semibold whitespace-nowrap">Campaign</th>
                     <th className="text-left px-4 py-3 font-semibold whitespace-nowrap">Flow Stage</th>
                     <th className="text-left px-4 py-3 font-semibold whitespace-nowrap">Last Seen</th>
                   </tr>
@@ -282,26 +254,6 @@ const AdminPanel = () => {
                         </td>
                         <td className="px-3 py-3 text-center">
                           <span className="font-semibold tabular-nums">{user.daysSinceLogin}</span>
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-xs">
-                          {user.utmSource ? (
-                            <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20">{user.utmSource}</Badge>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
-                          {user.utmMedium && (
-                            <span className="text-muted-foreground text-[10px] block mt-0.5">{user.utmMedium}</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-xs">
-                          {user.utmCampaign ? (
-                            <span className="text-foreground">{user.utmCampaign}</span>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
-                          {user.referrer && (
-                            <span className="text-muted-foreground text-[10px] block mt-0.5 truncate max-w-[120px]" title={user.referrer}>{user.referrer}</span>
-                          )}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <Badge

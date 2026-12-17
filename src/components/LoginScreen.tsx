@@ -10,15 +10,10 @@ interface LoginScreenProps {
 
 const LoginScreen = ({ onLogin }: LoginScreenProps) => {
   const [email, setEmail] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email.trim()) {
-      setSubmitting(true);
-      await onLogin(email.trim());
-      setSubmitting(false);
-    }
+    if (email.trim()) onLogin(email.trim());
   };
 
   return (
@@ -58,16 +53,8 @@ const LoginScreen = ({ onLogin }: LoginScreenProps) => {
           <Button
             type="submit"
             className="w-full h-14 rounded-full text-base font-semibold"
-            disabled={!email.trim() || submitting}
           >
-            {submitting ? (
-              <span className="flex items-center gap-2">
-                <span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
-                Signing in...
-              </span>
-            ) : (
-              "Log in"
-            )}
+            Log in
           </Button>
 
           <p className="text-[10px] text-muted-foreground/60 text-center mt-3">
@@ -78,7 +65,7 @@ const LoginScreen = ({ onLogin }: LoginScreenProps) => {
       </div>
 
       <footer className="py-6 text-center">
-        <span className="text-xs text-muted-foreground">© 2026 TikTok · All rights reserved</span>
+        <span className="text-xs text-muted-foreground">© 2025 TikTok · All rights reserved</span>
       </footer>
     </div>
   );

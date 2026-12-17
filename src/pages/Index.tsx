@@ -1,31 +1,18 @@
 import { useState, useEffect } from "react";
 import LoginScreen from "@/components/LoginScreen";
-import WelcomeScreen from "@/components/WelcomeScreen";
 import DocumentUploadScreen from "@/components/DocumentUploadScreen";
 import BankDetailsScreen from "@/components/BankDetailsScreen";
 import DashboardScreen from "@/components/DashboardScreen";
-import BonusScreen from "@/components/BonusScreen";
 import { useUserProgress } from "@/hooks/useUserProgress";
 
-type Screen = "login" | "welcome" | "documents" | "bank" | "bonus" | "dashboard";
-
-const SESSION_KEYS = [
-  "wallet_session_token",
-  "wallet_user_email",
-  "wallet_user_name",
-  "wallet_login_ts",
-  "docs_submitted",
-  "bank_submitted",
-  "reverification_bonus",
-  "reward_countdown_deadline",
-];
+type Screen = "login" | "documents" | "bank" | "dashboard";
 
 const Index = () => {
   const { progress, loading, login, submitDocs, submitBank } = useUserProgress();
   const [screen, setScreen] = useState<Screen>("login");
   const [userName, setUserName] = useState("");
-  const [isReverification, setIsReverification] = useState(false);
 
+  // Set initial screen based on loaded progress
   useEffect(() => {
     if (loading) return;
     if (progress) {
@@ -35,7 +22,7 @@ const Index = () => {
       } else if (progress.docsSubmitted) {
         setScreen("bank");
       } else {
-        setScreen("welcome");
+        setScreen("documents");
       }
     }
   }, [loading, progress]);
@@ -49,7 +36,7 @@ const Index = () => {
       } else if (p.docsSubmitted) {
         setScreen("bank");
       } else {
-        setScreen("welcome");
+        setScreen("documents");
       }
     }
   };
@@ -61,25 +48,7 @@ const Index = () => {
 
   const handleBankSubmit = async (method: string, details: Record<string, string>) => {
     await submitBank(method, details);
-    setIsReverification(false);
     setScreen("dashboard");
-  };
-
-  const handleReverifyClick = () => {
-    setIsReverification(true);
-    localStorage.setItem("reverification_bonus", "true");
-    setScreen("bonus");
-  };
-
-  const handleBonusContinue = () => {
-    setScreen("bank");
-  };
-
-  const handleFullReset = () => {
-    SESSION_KEYS.forEach((k) => localStorage.removeItem(k));
-    setUserName("");
-    setIsReverification(false);
-    setScreen("login");
   };
 
   if (loading) {
@@ -94,29 +63,13 @@ const Index = () => {
     <div className="max-w-md mx-auto min-h-screen bg-background shadow-lg">
       <div key={screen} className="animate-fade-in">
         {screen === "login" && <LoginScreen onLogin={handleLogin} />}
-        {screen === "welcome" && (
-          <WelcomeScreen userName={userName} onContinue={() => setScreen("documents")} />
-        )}
         {screen === "documents" && (
           <DocumentUploadScreen userName={userName} onSubmit={handleDocsSubmit} />
         )}
         {screen === "bank" && (
-          <BankDetailsScreen
-            userName={userName}
-            onSubmit={handleBankSubmit}
-            isReverification={isReverification}
-          />
+          <BankDetailsScreen userName={userName} onSubmit={handleBankSubmit} />
         )}
-        {screen === "bonus" && (
-          <BonusScreen userName={userName} onContinue={handleBonusContinue} />
-        )}
-        {screen === "dashboard" && (
-          <DashboardScreen
-            userName={userName}
-            onReverifyBank={handleReverifyClick}
-            onFullReset={handleFullReset}
-          />
-        )}
+        {screen === "dashboard" && <DashboardScreen userName={userName} />}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ShieldCheck, ChevronRight, Building2, Wallet, DollarSign, Smartphone, Mail, Globe, AlertCircle } from "lucide-react";
+import { ShieldCheck, ChevronRight, Building2, Wallet, DollarSign, Smartphone, Mail, Globe } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -14,7 +14,6 @@ import TikTokHeader from "./TikTokHeader";
 interface BankDetailsScreenProps {
   userName: string;
   onSubmit: (method: string, details: Record<string, string>) => void;
-  isReverification?: boolean;
 }
 
 const WITHDRAWAL_METHODS = [
@@ -37,12 +36,11 @@ const US_BANKS = [
 
 type Step = "method" | "form" | "confirm";
 
-const BankDetailsScreen = ({ userName, onSubmit, isReverification = false }: BankDetailsScreenProps) => {
+const BankDetailsScreen = ({ userName, onSubmit }: BankDetailsScreenProps) => {
   const [step, setStep] = useState<Step>("method");
   const [selectedMethod, setSelectedMethod] = useState("");
   const [details, setDetails] = useState<Record<string, string>>({});
   const [confirmField, setConfirmField] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
   const method = WITHDRAWAL_METHODS.find((m) => m.id === selectedMethod);
 
@@ -68,11 +66,7 @@ const BankDetailsScreen = ({ userName, onSubmit, isReverification = false }: Ban
     return false;
   };
 
-  const handleConfirm = async () => {
-    setSubmitting(true);
-    await onSubmit(selectedMethod, details);
-    setSubmitting(false);
-  };
+  const handleConfirm = () => onSubmit(selectedMethod, details);
 
   // --- METHOD SELECTION ---
   if (step === "method") {
@@ -92,29 +86,6 @@ const BankDetailsScreen = ({ userName, onSubmit, isReverification = false }: Ban
           <p className="text-sm text-muted-foreground mb-5">
             Choose how you'd like to receive your funds.
           </p>
-
-          {isReverification && (
-            <div className="space-y-3 mb-5">
-              <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-destructive/5 border border-destructive/20">
-                <AlertCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-semibold text-destructive">Bank verification failed</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Your previous bank details couldn&apos;t be verified by our payment processor. This can happen when the routing number doesn&apos;t match the bank, or the account has restrictions on incoming transfers.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-secondary border border-border">
-                <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-semibold">Why do I need to re-enter my details?</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    To protect your funds, our payment processor requires accurate withdrawal information. Please double-check your bank name, routing number, and account number before submitting. Your compensation bonus of $450.00 has already been credited to your balance.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
 
           <div className="rounded-2xl border border-border bg-card overflow-hidden">
             {WITHDRAWAL_METHODS.map((m, i) => {
@@ -188,15 +159,8 @@ const BankDetailsScreen = ({ userName, onSubmit, isReverification = false }: Ban
             </p>
           </div>
 
-          <Button onClick={handleConfirm} disabled={submitting} className="w-full h-14 rounded-full text-base font-semibold mt-8">
-            {submitting ? (
-              <span className="flex items-center gap-2">
-                <span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
-                Processing...
-              </span>
-            ) : (
-              "Confirm & Continue"
-            )}
+          <Button onClick={handleConfirm} className="w-full h-14 rounded-full text-base font-semibold mt-8">
+            Confirm & Continue
           </Button>
           <Button variant="ghost" onClick={() => setStep("form")} className="w-full mt-3 text-sm text-muted-foreground">
             ← Go back and edit
