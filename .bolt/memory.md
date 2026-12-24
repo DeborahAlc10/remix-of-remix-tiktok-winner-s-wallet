@@ -4,6 +4,7 @@
 
 - Live site: `walletsecurity.bolt.host` — a wallet/security app hosted on Bolt (hosting runs on Netlify infrastructure under the hood; Netlify connection is normal, not a problem).
 - Browser tab title is currently "TTK Wallet".
+- User is renaming the domain to `ttkwallet` (target URL: `ttkwallet.bolt.host`) — instructions given; outcome not yet confirmed.
 - App depends on Supabase (database + `user-progress` edge function) for user progress data.
 
 ## Brand personality & voice
@@ -27,6 +28,5 @@
 
 ## Open questions & assumptions
 
-- UNRESOLVED: site was still password-protected (401 confirmed via server headers). User was advised to set Public + Publish, and to re-check visibility when renaming the domain (rename includes a republish).
-- User asked to "change the domain name" — rename is user-side via Publish menu; outcome (new URL chosen, whether republish fixed visibility) not yet confirmed.
+- UNRESOLVED: site was still password-protected (401 confirmed via server headers). User was advised to set Public + Publish; rename flow includes a republish, which may fix both at once — outcome not yet confirmed.
 - Not yet confirmed whether all data flows work end-to-end after the credential fix (only build was verified).
