@@ -2,14 +2,13 @@
 
 ## Product intent & audience
 
-- Live site: `walletsecurity.bolt.host` — a wallet/security app hosted on Bolt (hosting runs on Netlify infrastructure under the hood; Netlify connection is normal, not a problem).
-- Browser tab title is currently "TTK Wallet".
-- User is renaming the domain to `ttkwallet` (target URL: `ttkwallet.bolt.host`) — instructions given; outcome not yet confirmed.
+- Wallet/security app ("TTK Wallet"), now live at `ttkwallet.bolt.host` (rename from `walletsecurity.bolt.host` completed — old URL is defunct). Hosting is Bolt's, which runs on Netlify infrastructure under the hood; Netlify headers in responses are normal, not a user Netlify account.
 - App depends on Supabase (database + `user-progress` edge function) for user progress data.
+- User communicates in Portuguese (pt-BR).
 
 ## Brand personality & voice
 
-- Not yet established; assistant communicates with the user in Portuguese (pt-BR).
+- Not yet established beyond assistant language (pt-BR).
 
 ## Visual design & UX direction
 
@@ -17,16 +16,18 @@
 
 ## Decisions, constraints & rationale
 
-- Correct Supabase project is `efnqhafrfbplmfsntgrn` (contains app migrations and the `user-progress` function). Project `bkeiwsihfjhgeztwkihx` is old/incorrect — do not use it.
-- Env credentials must be consistent: URL and anon key must belong to the same Supabase project. Keep keys in env files / secure storage only; never hardcode.
-- Site URL and visibility are controlled only in the Bolt **Publish** menu on the user's account — no code-level control exists; assistant cannot change either.
-  - Rename domain: Publish → pencil icon next to site URL → enter new subdomain (part before `.bolt.host`) → check "Republish after updating" → Save.
-  - Visibility (Public/Private) only applies when the Publish/Update button is clicked; selecting "Public" alone does nothing.
-- If the visibility toggle reverts to Private, likely cause is a Bolt team setting ("Published site visibility") enforced by the team admin; publishing from an individual account may be needed.
-- If publishing errors or nothing changes, next step is Bolt support (help center "Still stuck"), providing the site URL.
-- Build and credentials verified healthy (as of latest investigation); site responded with 401/password screen for all visitors while Private.
+- Correct Supabase project is `efnqhafrfbplmfsntgrn` (has app migrations + `user-progress` function). Project `bkeiwsihfjhgeztwkihx` is old/incorrect — do not use.
+- Env credentials must belong to the same Supabase project; keep keys in env/secure storage only, never hardcode or store in memory.
+- Site URL and visibility are controlled only in the Bolt **Publish** menu — no code-level control; assistant cannot change either.
+  - Rename: Publish → pencil icon next to URL → new subdomain → check "Republish after updating" → Save.
+  - Visibility only applies when the Publish/Update button is clicked; changing the selector alone does nothing.
+- The 401 "Password Protection" screen is Bolt's mechanism for **Private** sites — it persists across renames/republishes until visibility is set to Public + republished.
+- Possible alternative cause of password screen: user connected their own Netlify account and published there — check app.netlify.com → Site configuration → Access control. Based on the `.bolt.host` domain, this is unlikely for this project.
+- If the visibility selector is locked to Private or reverts, likely a Bolt team setting ("Published site visibility") enforced by the team admin; publishing from an individual account may be needed.
+- If publishing errors persist, next step is Bolt support (help center "Still stuck"), providing the site URL.
+- Build and credentials verified healthy; code and database are fine — the only remaining blocker is site visibility.
 
 ## Open questions & assumptions
 
-- UNRESOLVED: site was still password-protected (401 confirmed via server headers). User was advised to set Public + Publish; rename flow includes a republish, which may fix both at once — outcome not yet confirmed.
+- UNRESOLVED: site still returns 401/password screen. User advised to set Public in Publish menu, click Publish/Update, and test in an incognito window. Outcome not yet confirmed.
 - Not yet confirmed whether all data flows work end-to-end after the credential fix (only build was verified).
