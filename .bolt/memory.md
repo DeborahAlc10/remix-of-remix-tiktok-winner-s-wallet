@@ -17,11 +17,12 @@
 
 - Correct Supabase project is `efnqhafrfbplmfsntgrn` (contains app migrations and the `user-progress` function). Project `bkeiwsihfjhgeztwkihx` is an old/incorrect project — do not use it.
 - Env credentials must be consistent: URL and anon key must belong to the same Supabase project (they were previously mixed, breaking all DB communication). Keep keys in environment files / secure storage only; never hardcode.
-- Site publication visibility is controlled via Bolt's **Publish** menu (Private vs Public). It was set to Private, causing a "Password Protection" screen; user was instructed to switch to Public themselves. Confirm visibility if access issues recur.
+- Site visibility issue persists: user reports the password-protection screen was NOT fixed ("nao corrigiu"). Site was still Private despite instructions. Only code fixes are possible from the assistant side; visibility is a Bolt Publish-menu setting the user must change, and requires clicking Update/Publish to apply (toggling alone is insufficient).
+- If the visibility toggle appears locked or reverts to Private, likely cause is a Bolt team setting ("Published site visibility") enforced by the team admin — user may need to publish from an individual account.
 - Deployment/hosting is Bolt-native; investigate Bolt-side causes before assuming external hosts like Netlify.
 
 ## Open questions & assumptions
 
-- Assume user has switched the site to Public; verify next time it's reachable without the password screen.
+- UNRESOLVED: site still password-protected. Verify whether user applied Public + Update correctly; check for team-enforced visibility if it stays locked.
 - Not yet confirmed whether all data flows work end-to-end after the credential fix (only build was verified).
 - User's actual intent regarding "Netlify" unclear — possibly confusion about hosting; clarified it's Bolt-hosted.
